@@ -17,7 +17,7 @@ const rules = {
     callback(new Error('请输入完整的 HTTP 或 HTTPS 地址'))
   }, trigger: 'blur' }],
   model: [{ validator: (_, value, callback) => form.enabled && !value?.trim() ? callback(new Error('请输入模型名称')) : callback(), trigger: 'blur' }],
-  timeout: [{ required: true, type: 'number', min: 1, max: 180, message: '请输入 1–180 秒', trigger: 'change' }],
+  timeout: [{ required: true, type: 'number', min: 1, max: 120, message: '请输入 1–120 秒', trigger: 'change' }],
 }
 function apply(data) {
   info.value = data
@@ -58,7 +58,7 @@ onMounted(load)
       <el-form-item label="Base URL" prop="base_url"><el-input v-model="form.base_url" placeholder="https://example.com/v1" @input="dirty = true" /></el-form-item>
       <el-form-item label="Model" prop="model"><el-input v-model="form.model" placeholder="请输入服务商提供的模型标识" @input="dirty = true" /></el-form-item>
       <el-form-item label="API Key"><el-input v-model="form.api_key" type="password" show-password autocomplete="new-password" :placeholder="info.has_api_key ? '已配置，留空保留现有密钥' : '请输入 API Key'" @input="dirty = true" /><span v-if="info.api_key_masked" class="muted caption">当前密钥：{{ info.api_key_masked }}</span></el-form-item>
-      <el-form-item label="超时时间（秒）" prop="timeout"><el-input-number v-model="form.timeout" :min="1" :max="180" :precision="0" @change="dirty = true" /></el-form-item>
+      <el-form-item label="超时时间（秒）" prop="timeout"><el-input-number v-model="form.timeout" :min="1" :max="120" :precision="0" @change="dirty = true" /></el-form-item>
       <div class="inline-actions"><el-button type="primary" native-type="submit" :loading="saving">保存设置</el-button><el-button :loading="testing" :disabled="dirty || !form.enabled" @click="testConnection">测试连接</el-button></div><p class="muted caption">连接测试使用服务端已保存的配置；修改后请先保存。</p>
     </el-form>
     <el-alert v-if="result" class="mt" :title="result.ok ? '连接成功' : '连接失败'" :type="result.ok ? 'success' : 'error'" :closable="false" show-icon><template #default><p>{{ result.message }}</p><p v-if="result.model || result.latency_ms != null">{{ result.model }} <span v-if="result.latency_ms != null"> · {{ result.latency_ms }} ms</span></p><p v-if="result.sample" class="preserve">{{ result.sample }}</p></template></el-alert>

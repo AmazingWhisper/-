@@ -1,6 +1,7 @@
 """OpenAI 兼容的对话接口。业务请求可降级，连接测试直接反映上游状态。"""
 
 import json
+import time
 
 import requests
 
@@ -117,5 +118,15 @@ def test_connection(config=None):
     config = get_settings() if config is None else config
     if not config["api_key"]:
         raise ApiError("请先填写 API 密钥")
-    _chat(config, "你是连接测试助手，仅回复 OK。", "测试连接")
+    start = time.perf_counter()
+    reply = _chat(config, "你是连接测试助手，仅回复 OK。", "测试连接")
+    latency_ms = int((time.perf_counter() - start) * 1000)
+    return {
+        "ok": True,
+        "success": True,
+        "model": config["model"],
+        "latency_ms": latency_ms,
+        "message": "大模型接口连接正常",
+        "sample": reply[:120],
+    }
     return {"success": True, "model": config["model"], "message": "连接成功"}

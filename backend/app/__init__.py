@@ -2,7 +2,7 @@ import os
 import secrets
 from pathlib import Path
 
-from flask import Flask
+from flask import Flask, send_from_directory
 from sqlalchemy.engine import make_url
 
 from .common import register_errors
@@ -62,6 +62,20 @@ def create_app(config=None):
 
     for module in (users, tickets, analytics, settings):
         app.register_blueprint(module.bp, url_prefix="/api")
+
+    dist_dir = Path(app.root_path).resolve().parent.parent / "frontend" / "dist"
+    if dist_dir.is_dir():
+        @app.get("/", defaults={"path": ""})
+        @app.get("/<path:path>")
+        def serve_spa(path):
+            if path.startswith("api/") or path == "api":
+                from .common import ApiError
+                raise ApiError("接口不存在", 404)
+            target = (dist_dir / path).resolve()
+            if path and target.is_file() and dist_dir.resolve() in target.parents:
+                return send_from_directory(dist_dir, path)
+            return send_from_directory(dist_dir, "index.html")
+
     with app.app_context():
         db.create_all()
         if app.config["SEED_DEMO"]:
